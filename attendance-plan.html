@@ -1,0 +1,680 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Monthly Staff Attendance Plan</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<style>
+  :root{
+    --blue-deep:#0B4C8C;
+    --blue-primary:#1CABE2;
+    --blue-tint:#EAF6FC;
+    --blue-tint-2:#DCEFFA;
+    --navy-text:#12233F;
+    --grey-text:#5B6B82;
+    --white:#FFFFFF;
+    --green:#1E8E5A;
+    --green-bg:#E9F7EF;
+    --red:#C0392B;
+    --red-bg:#FDECEA;
+    --border:#D9E6F0;
+    --radius:14px;
+    --shadow:0 4px 20px rgba(11,76,140,0.08);
+  }
+
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    font-family:'Inter',sans-serif;
+    background:linear-gradient(180deg,#F4FAFD 0%,#FFFFFF 260px);
+    color:var(--navy-text);
+    padding-bottom:60px;
+  }
+
+  h1,h2,h3,.brand-name{font-family:'Poppins',sans-serif;}
+
+  /* ---------- Header ---------- */
+  header.topbar{
+    background:linear-gradient(120deg,var(--blue-deep) 0%,var(--blue-primary) 100%);
+    color:#fff;
+    padding:22px 28px;
+    display:flex;
+    align-items:center;
+    gap:16px;
+    box-shadow:var(--shadow);
+  }
+  .brand-mark{
+    width:46px;height:46px;border-radius:50%;
+    background:#fff;
+    display:flex;align-items:center;justify-content:center;
+    flex-shrink:0;
+  }
+  .brand-mark svg{width:26px;height:26px;}
+  .brand-text .brand-name{font-size:19px;font-weight:600;letter-spacing:.2px;line-height:1.2;}
+  .brand-text .brand-sub{font-size:12.5px;opacity:.9;font-weight:400;letter-spacing:.3px;}
+
+  main{
+    max-width:1020px;
+    margin:0 auto;
+    padding:26px 20px 0;
+  }
+
+  .card{
+    background:#fff;
+    border:1px solid var(--border);
+    border-radius:var(--radius);
+    box-shadow:var(--shadow);
+    padding:22px 24px;
+    margin-bottom:22px;
+  }
+
+  .card h2{
+    font-size:15px;
+    font-weight:600;
+    color:var(--blue-deep);
+    margin:0 0 16px 0;
+    display:flex;align-items:center;gap:8px;
+    text-transform:uppercase;
+    letter-spacing:.6px;
+  }
+  .card h2 .num{
+    background:var(--blue-tint);
+    color:var(--blue-deep);
+    width:22px;height:22px;border-radius:6px;
+    font-size:12px;font-weight:700;
+    display:flex;align-items:center;justify-content:center;
+  }
+
+  /* ---------- Form controls ---------- */
+  .grid-form{
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:16px;
+  }
+  .field{display:flex;flex-direction:column;gap:6px;}
+  .field label{font-size:12.5px;font-weight:600;color:var(--grey-text);letter-spacing:.2px;}
+  .field select, .field input{
+    font-family:'Inter',sans-serif;
+    padding:10px 12px;
+    border-radius:9px;
+    border:1.5px solid var(--border);
+    font-size:14px;
+    color:var(--navy-text);
+    background:#fff;
+    outline:none;
+    transition:border-color .15s;
+  }
+  .field select:focus, .field input:focus{border-color:var(--blue-primary);}
+
+  .btn{
+    font-family:'Inter',sans-serif;
+    font-weight:600;
+    font-size:14px;
+    padding:11px 20px;
+    border-radius:9px;
+    border:none;
+    cursor:pointer;
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+    transition:transform .1s, box-shadow .15s, background .15s;
+  }
+  .btn:active{transform:translateY(1px);}
+  .btn-primary{background:var(--blue-primary);color:#fff;}
+  .btn-primary:hover{background:var(--blue-deep);}
+  .btn-outline{background:#fff;color:var(--blue-deep);border:1.5px solid var(--blue-primary);}
+  .btn-outline:hover{background:var(--blue-tint);}
+  .btn-row{display:flex;gap:12px;margin-top:18px;flex-wrap:wrap;}
+
+  /* ---------- Summary ---------- */
+  .summary-wrap{
+    display:grid;
+    grid-template-columns:auto repeat(3,1fr);
+    gap:18px;
+    align-items:center;
+  }
+  .ring-box{
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    gap:4px;
+  }
+  .ring-box .ring-label{font-size:11.5px;color:var(--grey-text);font-weight:600;letter-spacing:.3px;text-transform:uppercase;}
+  .stat-box{
+    background:var(--blue-tint);
+    border-radius:11px;
+    padding:16px 14px;
+    text-align:center;
+  }
+  .stat-box .stat-value{font-family:'Poppins',sans-serif;font-size:26px;font-weight:700;color:var(--blue-deep);}
+  .stat-box .stat-label{font-size:11.5px;color:var(--grey-text);font-weight:600;text-transform:uppercase;letter-spacing:.3px;margin-top:2px;}
+  .stat-box.off .stat-value{color:#7A5B0E;}
+  .stat-box.off{background:#FFF6E5;}
+  .stat-box.weekend .stat-value{color:#5B4B9E;}
+  .stat-box.weekend{background:#F1EDFB;}
+
+  .validation-msg{
+    margin-top:16px;
+    padding:13px 16px;
+    border-radius:10px;
+    font-size:14px;
+    font-weight:600;
+    display:flex;
+    align-items:center;
+    gap:10px;
+  }
+  .validation-msg.valid{background:var(--green-bg);color:var(--green);border:1.5px solid #BEE7CF;}
+  .validation-msg.invalid{background:var(--red-bg);color:var(--red);border:1.5px solid #F3C6C0;}
+  .validation-msg.neutral{background:var(--blue-tint);color:var(--blue-deep);border:1.5px solid var(--blue-tint-2);}
+
+  /* ---------- Calendar ---------- */
+  #calendarSection{display:none;}
+  .cal-header-row{
+    display:grid;
+    grid-template-columns:1fr 1.3fr 1fr 1.4fr;
+    gap:10px;
+    padding:0 14px 10px;
+    font-size:11.5px;
+    font-weight:700;
+    text-transform:uppercase;
+    letter-spacing:.4px;
+    color:var(--grey-text);
+    border-bottom:2px solid var(--border);
+  }
+  .day-row{
+    display:grid;
+    grid-template-columns:1fr 1.3fr 1fr 1.4fr;
+    gap:10px;
+    align-items:center;
+    padding:11px 14px;
+    border-bottom:1px solid var(--border);
+    font-size:14px;
+  }
+  .day-row:last-child{border-bottom:none;}
+  .day-row.weekend-row{background:var(--blue-tint);}
+  .day-date{font-weight:600;color:var(--navy-text);}
+  .day-name{color:var(--grey-text);}
+  .badge{
+    display:inline-flex;align-items:center;gap:6px;
+    font-size:12px;font-weight:700;
+    padding:5px 10px;border-radius:20px;
+    width:fit-content;
+  }
+  .badge.weekend{background:#E4D9FA;color:#5B3FA0;}
+  .badge-dot{width:6px;height:6px;border-radius:50%;background:currentColor;}
+
+  select.status-select{
+    padding:8px 10px;
+    border-radius:8px;
+    border:1.5px solid var(--border);
+    font-size:13.5px;
+    font-weight:600;
+    font-family:'Inter',sans-serif;
+    background:#fff;
+    color:var(--navy-text);
+    cursor:pointer;
+  }
+  select.status-select.working{border-color:#BEE7CF;color:var(--green);background:var(--green-bg);}
+  select.status-select.off{border-color:#F6DDA0;color:#8A6A0E;background:#FFF6E5;}
+
+  /* ---------- Manager dashboard ---------- */
+  .sub-card{
+    border:1px solid var(--border);
+    border-radius:11px;
+    padding:14px 16px;
+    margin-bottom:10px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:12px;
+    flex-wrap:wrap;
+  }
+  .sub-info .sub-name{font-weight:700;font-size:14.5px;color:var(--navy-text);}
+  .sub-info .sub-meta{font-size:12px;color:var(--grey-text);margin-top:2px;}
+  .sub-stats{display:flex;gap:14px;align-items:center;flex-wrap:wrap;}
+  .sub-stat{text-align:center;font-size:12px;color:var(--grey-text);}
+  .sub-stat b{display:block;font-family:'Poppins',sans-serif;font-size:16px;color:var(--blue-deep);}
+  .pill{
+    font-size:11.5px;font-weight:700;
+    padding:5px 12px;border-radius:20px;
+  }
+  .pill.valid{background:var(--green-bg);color:var(--green);}
+  .pill.invalid{background:var(--red-bg);color:var(--red);}
+  .empty-note{font-size:13.5px;color:var(--grey-text);padding:10px 2px;}
+
+  footer.foot-note{
+    text-align:center;
+    color:var(--grey-text);
+    font-size:12px;
+    margin-top:26px;
+  }
+
+  /* ---------- Mobile ---------- */
+  @media (max-width:720px){
+    .grid-form{grid-template-columns:1fr 1fr;}
+    .summary-wrap{grid-template-columns:1fr 1fr;}
+    .ring-box{grid-column:1 / -1;}
+    header.topbar{padding:18px 16px;}
+    main{padding:18px 12px 0;}
+    .cal-header-row{display:none;}
+    .day-row{
+      grid-template-columns:1fr;
+      gap:6px;
+      padding:14px;
+      border-radius:10px;
+      margin-bottom:8px;
+      border:1px solid var(--border);
+      border-bottom:1px solid var(--border);
+    }
+    .day-row.weekend-row{border-color:var(--blue-tint-2);}
+    .day-cell::before{
+      content:attr(data-label);
+      font-size:10.5px;
+      font-weight:700;
+      text-transform:uppercase;
+      color:var(--grey-text);
+      letter-spacing:.4px;
+      display:block;
+      margin-bottom:2px;
+    }
+  }
+
+  /* ---------- Print ---------- */
+  @media print{
+    header.topbar{-webkit-print-color-adjust:exact;print-color-adjust:exact;}
+    .no-print{display:none !important;}
+    body{background:#fff;}
+    .card{box-shadow:none;border:1px solid #ccc;}
+    select.status-select{border:none;background:none !important;-webkit-appearance:none;appearance:none;}
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand-mark">
+    <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <circle cx="12" cy="12" r="10" stroke="#0B4C8C" stroke-width="1.8"/>
+      <path d="M7 12.5l3 3 7-7" stroke="#0B4C8C" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+  </div>
+  <div class="brand-text">
+    <div class="brand-name">Monthly Staff Attendance Plan</div>
+    <div class="brand-sub">Program Operations · Field Presence Planning</div>
+  </div>
+</header>
+
+<main>
+
+  <!-- Step 1: Setup -->
+  <section class="card no-print" id="setupCard">
+    <h2><span class="num">1</span>Plan Details</h2>
+    <div class="grid-form">
+      <div class="field">
+        <label for="staffName">Staff Name</label>
+        <input type="text" id="staffName" placeholder="e.g. Rana Haddad">
+      </div>
+      <div class="field">
+        <label for="position">Position</label>
+        <input type="text" id="position" placeholder="e.g. Field Officer">
+      </div>
+      <div class="field">
+        <label for="centerName">Center Name</label>
+        <select id="centerName">
+          <option value="">Select center…</option>
+          <option value="Taanayel">Taanayel</option>
+          <option value="Saadnayel">Saadnayel</option>
+          <option value="Taalabay">Taalabay</option>
+          <option value="Marj">Marj</option>
+          <option value="Jeb Janin">Jeb Janin</option>
+          <option value="Qab Elias">Qab Elias</option>
+          <option value="Bar Elias">Bar Elias</option>
+          <option value="Dalhamiye">Dalhamiye</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="monthSelect">Month</label>
+        <select id="monthSelect"></select>
+      </div>
+      <div class="field">
+        <label for="yearSelect">Year</label>
+        <select id="yearSelect"></select>
+      </div>
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-primary" id="generateBtn">Generate Calendar</button>
+    </div>
+  </section>
+
+  <!-- Step 2: Calendar -->
+  <section class="card" id="calendarSection">
+    <h2 class="no-print"><span class="num">2</span>Daily Status <span id="periodLabel" style="text-transform:none;font-weight:500;color:var(--grey-text);margin-left:4px;"></span></h2>
+    <div class="cal-header-row">
+      <div>Date</div><div>Day</div><div>Type</div><div>Status</div>
+    </div>
+    <div id="dayList"></div>
+  </section>
+
+  <!-- Step 3: Summary -->
+  <section class="card" id="summaryCard" style="display:none;">
+    <h2 class="no-print"><span class="num">3</span>Summary &amp; Validation</h2>
+    <div class="summary-wrap">
+      <div class="ring-box">
+        <svg width="96" height="96" viewBox="0 0 96 96">
+          <circle cx="48" cy="48" r="40" stroke="#EAF6FC" stroke-width="10" fill="none"/>
+          <circle id="ringProgress" cx="48" cy="48" r="40" stroke="#1CABE2" stroke-width="10" fill="none"
+            stroke-linecap="round" stroke-dasharray="251.2" stroke-dashoffset="251.2"
+            transform="rotate(-90 48 48)" style="transition:stroke-dashoffset .35s ease, stroke .35s ease;"/>
+          <text id="ringText" x="48" y="52" text-anchor="middle" font-family="Poppins,sans-serif" font-weight="700" font-size="20" fill="#0B4C8C">0</text>
+        </svg>
+        <div class="ring-label">Working Days</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-value" id="workingCount">0</div>
+        <div class="stat-label">Working Days</div>
+      </div>
+      <div class="stat-box weekend">
+        <div class="stat-value" id="weekendCount">0</div>
+        <div class="stat-label">Weekend Days</div>
+      </div>
+      <div class="stat-box off">
+        <div class="stat-value" id="offCount">0</div>
+        <div class="stat-label">Additional Off</div>
+      </div>
+    </div>
+    <div class="validation-msg neutral" id="validationMsg">Generate a calendar to see validation status.</div>
+
+    <div class="btn-row no-print">
+      <button class="btn btn-primary" id="submitBtn">✓ Submit Plan</button>
+      <button class="btn btn-outline" id="exportBtn">⬇ Export to Excel</button>
+      <button class="btn btn-outline" id="printBtn">🖨 Print</button>
+    </div>
+    <div class="validation-msg neutral no-print" id="submitMsg" style="display:none;margin-top:10px;"></div>
+  </section>
+
+
+</main>
+
+<footer class="foot-note no-print">Weekend days (Friday &amp; Saturday) are detected automatically and locked.</footer>
+
+<script>
+(function(){
+  const monthSelect = document.getElementById('monthSelect');
+  const yearSelect = document.getElementById('yearSelect');
+  const generateBtn = document.getElementById('generateBtn');
+  const dayList = document.getElementById('dayList');
+  const calendarSection = document.getElementById('calendarSection');
+  const summaryCard = document.getElementById('summaryCard');
+  const periodLabel = document.getElementById('periodLabel');
+  const validationMsg = document.getElementById('validationMsg');
+  const workingCountEl = document.getElementById('workingCount');
+  const weekendCountEl = document.getElementById('weekendCount');
+  const offCountEl = document.getElementById('offCount');
+  const ringProgress = document.getElementById('ringProgress');
+  const ringText = document.getElementById('ringText');
+  const exportBtn = document.getElementById('exportBtn');
+  const printBtn = document.getElementById('printBtn');
+  const submitBtn = document.getElementById('submitBtn');
+  const submitMsg = document.getElementById('submitMsg');
+  const staffNameInput = document.getElementById('staffName');
+  const positionInput = document.getElementById('position');
+  const centerNameInput = document.getElementById('centerName');
+
+  // ====== CONFIG: fill this in after setting up your Google Sheet ======
+  // Apps Script Web App URL (see setup instructions) — used to submit rows
+  const GOOGLE_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbz8mC4-tsgvD7aDr9rBTpGB30UYZh5mcZbbjsu_CUZQv2fwjguwN6Ox6KMbAQP94F3i3Q/exec';
+
+  const MONTH_NAMES = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+  const DAY_NAMES = ["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
+  const RING_CIRCUMFERENCE = 2 * Math.PI * 40;
+
+  // Populate month dropdown
+  MONTH_NAMES.forEach((m,i)=>{
+    const opt = document.createElement('option');
+    opt.value = i;
+    opt.textContent = m;
+    monthSelect.appendChild(opt);
+  });
+
+  // Populate year dropdown (current year -1 to +3)
+  const now = new Date();
+  const currentYear = now.getFullYear();
+  for(let y = currentYear - 1; y <= currentYear + 3; y++){
+    const opt = document.createElement('option');
+    opt.value = y;
+    opt.textContent = y;
+    yearSelect.appendChild(opt);
+  }
+  monthSelect.value = now.getMonth();
+  yearSelect.value = currentYear;
+
+  function isWeekend(dayOfWeek){
+    // Friday = 5, Saturday = 6
+    return dayOfWeek === 5 || dayOfWeek === 6;
+  }
+
+  function buildCalendar(){
+    const month = parseInt(monthSelect.value, 10);
+    const year = parseInt(yearSelect.value, 10);
+    const daysInMonth = new Date(year, month + 1, 0).getDate();
+
+    dayList.innerHTML = '';
+
+    for(let d = 1; d <= daysInMonth; d++){
+      const dateObj = new Date(year, month, d);
+      const dow = dateObj.getDay();
+      const weekend = isWeekend(dow);
+
+      const row = document.createElement('div');
+      row.className = 'day-row' + (weekend ? ' weekend-row' : '');
+      row.dataset.weekend = weekend ? '1' : '0';
+
+      const dateCell = document.createElement('div');
+      dateCell.className = 'day-cell day-date';
+      dateCell.dataset.label = 'Date';
+      const dd = String(d).padStart(2,'0');
+      const mm = String(month+1).padStart(2,'0');
+      dateCell.textContent = `${dd}/${mm}/${year}`;
+
+      const nameCell = document.createElement('div');
+      nameCell.className = 'day-cell day-name';
+      nameCell.dataset.label = 'Day';
+      nameCell.textContent = DAY_NAMES[dow];
+
+      const typeCell = document.createElement('div');
+      typeCell.className = 'day-cell';
+      typeCell.dataset.label = 'Type';
+      if(weekend){
+        const badge = document.createElement('span');
+        badge.className = 'badge weekend';
+        badge.innerHTML = '<span class="badge-dot"></span>Weekend';
+        typeCell.appendChild(badge);
+      } else {
+        typeCell.textContent = 'Weekday';
+        typeCell.style.color = 'var(--grey-text)';
+        typeCell.style.fontSize = '13px';
+      }
+
+      const statusCell = document.createElement('div');
+      statusCell.className = 'day-cell';
+      statusCell.dataset.label = 'Status';
+
+      if(weekend){
+        const select = document.createElement('select');
+        select.className = 'status-select';
+        select.disabled = true;
+        select.innerHTML = '<option>Weekend</option>';
+        select.style.opacity = '0.75';
+        statusCell.appendChild(select);
+      } else {
+        const select = document.createElement('select');
+        select.className = 'status-select working';
+        select.innerHTML = '<option value="Working">Working</option><option value="Off">Off</option>';
+        select.addEventListener('change', ()=>{
+          select.className = 'status-select ' + (select.value === 'Working' ? 'working' : 'off');
+          updateSummary();
+        });
+        statusCell.appendChild(select);
+      }
+
+      row.appendChild(dateCell);
+      row.appendChild(nameCell);
+      row.appendChild(typeCell);
+      row.appendChild(statusCell);
+      dayList.appendChild(row);
+    }
+
+    periodLabel.textContent = `— ${MONTH_NAMES[month]} ${year}`;
+    calendarSection.style.display = 'block';
+    summaryCard.style.display = 'block';
+    updateSummary();
+  }
+
+  function updateSummary(){
+    const rows = Array.from(dayList.querySelectorAll('.day-row'));
+    let working = 0, weekend = 0, off = 0;
+
+    rows.forEach(row=>{
+      if(row.dataset.weekend === '1'){
+        weekend++;
+      } else {
+        const sel = row.querySelector('select.status-select');
+        if(sel.value === 'Working') working++;
+        else off++;
+      }
+    });
+
+    workingCountEl.textContent = working;
+    weekendCountEl.textContent = weekend;
+    offCountEl.textContent = off;
+
+    // Ring — shows working days as a share of all non-weekend (weekday) days, no fixed target
+    const totalWeekdays = working + off;
+    const ratio = totalWeekdays > 0 ? working / totalWeekdays : 0;
+    const offset = RING_CIRCUMFERENCE * (1 - ratio);
+    ringProgress.style.strokeDashoffset = offset;
+    ringText.textContent = working;
+    ringProgress.style.stroke = '#1CABE2';
+
+    // Summary note — informational only, no pass/fail requirement
+    validationMsg.classList.remove('valid','invalid');
+    validationMsg.classList.add('neutral');
+    validationMsg.innerHTML = `Total for this period: <b>${working}</b> working day${working===1?'':'s'}, <b>${weekend}</b> weekend day${weekend===1?'':'s'}, <b>${off}</b> additional off day${off===1?'':'s'}.`;
+  }
+
+  function exportToExcel(){
+    const rows = Array.from(dayList.querySelectorAll('.day-row'));
+    const month = parseInt(monthSelect.value, 10);
+    const year = parseInt(yearSelect.value, 10);
+
+    const data = [];
+    data.push(['Monthly Staff Attendance Plan']);
+    data.push(['Staff Name', staffNameInput.value || '']);
+    data.push(['Position', positionInput.value || '']);
+    data.push(['Center Name', centerNameInput.value || '']);
+    data.push(['Period', `${MONTH_NAMES[month]} ${year}`]);
+    data.push([]);
+    data.push(['Date','Day','Type','Status']);
+
+    rows.forEach(row=>{
+      const date = row.querySelector('.day-date').textContent;
+      const name = row.querySelector('.day-name').textContent;
+      const isWknd = row.dataset.weekend === '1';
+      const type = isWknd ? 'Weekend' : 'Weekday';
+      const status = isWknd ? 'Weekend' : row.querySelector('select.status-select').value;
+      data.push([date, name, type, status]);
+    });
+
+    data.push([]);
+    data.push(['Working Days', workingCountEl.textContent]);
+    data.push(['Weekend Days', weekendCountEl.textContent]);
+    data.push(['Additional Off Days', offCountEl.textContent]);
+
+    const ws = XLSX.utils.aoa_to_sheet(data);
+    ws['!cols'] = [{wch:14},{wch:14},{wch:12},{wch:14}];
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, 'Attendance Plan');
+
+    const fileName = `Attendance_Plan_${MONTH_NAMES[month]}_${year}.xlsx`;
+    XLSX.writeFile(wb, fileName);
+  }
+
+  function buildSubmissionPayload(){
+    const month = parseInt(monthSelect.value, 10);
+    const year = parseInt(yearSelect.value, 10);
+    const rows = Array.from(dayList.querySelectorAll('.day-row')).map(row=>{
+      const isWknd = row.dataset.weekend === '1';
+      return {
+        date: row.querySelector('.day-date').textContent,
+        day: row.querySelector('.day-name').textContent,
+        type: isWknd ? 'Weekend' : 'Weekday',
+        status: isWknd ? 'Weekend' : row.querySelector('select.status-select').value
+      };
+    });
+    return {
+      staffName: staffNameInput.value.trim(),
+      position: positionInput.value.trim(),
+      centerName: centerNameInput.value.trim(),
+      month, year,
+      monthName: MONTH_NAMES[month],
+      working: parseInt(workingCountEl.textContent, 10),
+      weekend: parseInt(weekendCountEl.textContent, 10),
+      off: parseInt(offCountEl.textContent, 10),
+      rows,
+      submittedAt: new Date().toISOString()
+    };
+  }
+
+  async function submitPlan(){
+    const name = staffNameInput.value.trim();
+    if(!name){
+      submitMsg.style.display = 'block';
+      submitMsg.className = 'validation-msg invalid no-print';
+      submitMsg.textContent = '✕ Please enter your Staff Name before submitting.';
+      return;
+    }
+    if(!GOOGLE_SCRIPT_URL || GOOGLE_SCRIPT_URL.indexOf('PASTE_YOUR') === 0){
+      submitMsg.style.display = 'block';
+      submitMsg.className = 'validation-msg invalid no-print';
+      submitMsg.textContent = '✕ Submission is not configured yet — the Google Sheet link is missing (ask whoever set up this form).';
+      return;
+    }
+    const payload = buildSubmissionPayload();
+    submitBtn.disabled = true;
+    try{
+      // Apps Script web apps don't return readable CORS responses from a plain
+      // static page, so we send with mode:'no-cors' and treat a completed
+      // request as success. Check the sheet itself to confirm rows arrive.
+      await fetch(GOOGLE_SCRIPT_URL, {
+        method: 'POST',
+        mode: 'no-cors',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(payload)
+      });
+      submitMsg.style.display = 'block';
+      submitMsg.className = 'validation-msg valid no-print';
+      submitMsg.textContent = `✓ Submitted for ${payload.monthName} ${payload.year}. It should appear in the Google Sheet within a few seconds.`;
+    } catch(err){
+      submitMsg.style.display = 'block';
+      submitMsg.className = 'validation-msg invalid no-print';
+      submitMsg.textContent = '✕ Submission failed. Please check your connection and try again.';
+      console.error('Submit error:', err);
+    } finally {
+      submitBtn.disabled = false;
+    }
+  }
+
+  submitBtn.addEventListener('click', submitPlan);
+
+  generateBtn.addEventListener('click', buildCalendar);
+  exportBtn.addEventListener('click', exportToExcel);
+  printBtn.addEventListener('click', ()=> window.print());
+
+  // Auto-generate on load for immediate feedback
+  buildCalendar();
+})();
+</script>
+
+</body>
+</html>
